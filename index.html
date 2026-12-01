@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Campus Energy Optimisation System</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js for interactive data visualisations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome for formal icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <!-- ==================== TOAST NOTIFICATIONS ==================== -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- ==================== AUTHENTICATION PORTAL ==================== -->
+    <section id="auth-view" class="auth-wrapper">
+        <div class="auth-container">
+            <div class="auth-info-panel">
+                <div class="auth-brand">
+                    <i class="fas fa-bolt"></i>
+                    <span>Smart Campus Energy</span>
+                </div>
+                <h1>Energy Optimisation &amp; Telemetry Portal</h1>
+                <p class="auth-subtitle">
+                    Centralised monitoring, load scheduling, and sustainability analytics
+                    for institutional campus infrastructure.
+                </p>
+
+                <div class="auth-highlights">
+                    <div class="auth-highlight-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <div>
+                            <strong>Role-Based Access Control</strong>
+                            <span>Separate privileges for Administrators, Auditors, and Viewers.</span>
+                        </div>
+                    </div>
+                    <div class="auth-highlight-item">
+                        <i class="fas fa-chart-line"></i>
+                        <div>
+                            <strong>Real-Time Analytics &amp; Forecasting</strong>
+                            <span>Interactive building-level telemetry and solar generation tracking.</span>
+                        </div>
+                    </div>
+                    <div class="auth-highlight-item">
+                        <i class="fas fa-sliders-h"></i>
+                        <div>
+                            <strong>Automated Load Optimisation</strong>
+                            <span>Simulate savings and control campus subsystems directly.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="demo-credentials-box">
+                    <h4><i class="fas fa-key"></i> Quick Demo Access</h4>
+                    <p>Use the pre-configured accounts below or create your own via Sign Up:</p>
+                    <div class="demo-btns">
+                        <button type="button" class="btn btn-outline-light btn-sm" id="demo-admin-btn">
+                            <i class="fas fa-user-cog"></i> Demo Admin (Full Control)
+                        </button>
+                        <button type="button" class="btn btn-outline-light btn-sm" id="demo-viewer-btn">
+                            <i class="fas fa-user"></i> Demo Viewer (Read-Only)
+                        </button>
+                    </div>
+                    <small class="demo-creds-note">
+                        Admin: <code>admin@campus.edu</code> / <code>Admin@123</code> &bull;
+                        Viewer: <code>viewer@campus.edu</code> / <code>View@123</code>
+                    </small>
+                </div>
+            </div>
+
+            <div class="auth-form-panel">
+                <div class="auth-tabs" role="tablist">
+                    <button type="button" class="auth-tab active" data-tab="login" role="tab" aria-selected="true">
+                        Sign In
+                    </button>
+                    <button type="button" class="auth-tab" data-tab="signup" role="tab" aria-selected="false">
+                        Create Account
+                    </button>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <form id="login-form" class="auth-form active" novalidate>
+                    <h2>Sign In to Dashboard</h2>
+                    <p class="form-desc">Enter your institutional credentials to continue.</p>
+
+                    <div class="form-group">
+                        <label for="login-email">Institutional Email</label>
+                        <div class="input-icon-wrap">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="login-email" placeholder="e.g. admin@campus.edu" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <div class="input-icon-wrap">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="login-password" placeholder="Enter password" required>
+                            <button type="button" class="toggle-password" data-target="login-password" aria-label="Show password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-row-between">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="remember-me" checked>
+                            <span>Keep me signed in</span>
+                        </label>
+                    </div>
+
+                    <div id="login-error" class="form-error" role="alert"></div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </form>
+
+                <!-- SIGN UP FORM -->
+                <form id="signup-form" class="auth-form" novalidate>
+                    <h2>Create Institutional Account</h2>
+                    <p class="form-desc">Register to access campus energy telemetry and reports.</p>
+
+                    <div class="form-group">
+                        <label for="signup-name">Full Name</label>
+                        <div class="input-icon-wrap">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="signup-name" placeholder="e.g. Dr. Ananya Sharma" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-email">Institutional Email</label>
+                        <div class="input-icon-wrap">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="signup-email" placeholder="name@campus.edu" required>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="signup-role">Access Role</label>
+                            <select id="signup-role" required>
+                                <option value="Administrator">Administrator</option>
+                                <option value="Energy Auditor">Energy Auditor</option>
+                                <option value="Viewer">Viewer (Faculty/Student)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-dept">Department</label>
+                            <input type="text" id="signup-dept" placeholder="e.g. Electrical Eng." value="Facilities Management" required>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="signup-password">Password</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="signup-password" placeholder="Min. 6 characters" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-confirm">Confirm Password</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="signup-confirm" placeholder="Repeat password" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="signup-error" class="form-error" role="alert"></div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-user-plus"></i> Create Account &amp; Sign In
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MAIN APPLICATION VIEW ==================== -->
+    <div id="app-view" class="hidden">
+
+        <!-- ==================== NAVIGATION BAR ==================== -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <i class="fas fa-bolt"></i>
+                <span>Smart Campus Energy</span>
+            </div>
+
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#dashboard" class="nav-link active">Overview</a></li>
+                <li><a href="#systems" class="nav-link">Systems</a></li>
+                <li><a href="#analytics" class="nav-link">Analytics</a></li>
+                <li><a href="#buildings" class="nav-link">Buildings</a></li>
+                <li><a href="#optimisation" class="nav-link">Optimisation</a></li>
+                <li><a href="#alerts" class="nav-link">Alerts <span id="nav-alert-count" class="nav-badge">2</span></a></li>
+                <li><a href="#about" class="nav-link">About</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <div class="user-pill" id="user-pill" title="Signed-in user profile">
+                    <i class="fas fa-user-circle"></i>
+                    <div class="user-pill-text">
+                        <span id="nav-user-name">Admin User</span>
+                        <small id="nav-user-role">Administrator</small>
+                    </div>
+                </div>
+                <button type="button" id="logout-btn" class="btn btn-outline-light btn-sm" title="Sign Out">
+                    <i class="fas fa-sign-out-alt"></i> <span class="hide-mobile">Sign Out</span>
+                </button>
+                <button type="button" class="nav-toggle" aria-label="Toggle navigation">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- ==================== HERO / HEADER ==================== -->
+        <header class="hero" id="dashboard">
+            <div class="hero-inner">
+                <div class="hero-left">
+                    <h1>Smart Campus Energy Optimisation System</h1>
+                    <p>Real-time monitoring, load control, and predictive optimisation of campus infrastructure</p>
+                    <div class="hero-meta">
+                        <span><i class="fas fa-calendar-alt"></i> <span id="current-date">Loading...</span></span>
+                        <span><i class="fas fa-clock"></i> <span id="current-time">Loading...</span></span>
+                        <span><i class="fas fa-building"></i> 7 Monitored Facilities</span>
+                    </div>
+                </div>
+                <div class="hero-right">
+                    <button type="button" id="export-csv-btn" class="btn btn-light btn-sm">
+                        <i class="fas fa-file-csv"></i> Export CSV Report
+                    </button>
+                    <button type="button" id="print-report-btn" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-print"></i> Print Summary
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+
+            <!-- ==================== DASHBOARD FILTER BAR ==================== -->
+            <section class="filter-bar" aria-label="Dashboard Filters">
+                <div class="filter-group">
+                    <label for="timeframe-filter"><i class="fas fa-calendar"></i> Timeframe:</label>
+                    <select id="timeframe-filter">
+                        <option value="today">Today (Live)</option>
+                        <option value="week">This Week</option>
+                        <option value="month" selected>This Month</option>
+                        <option value="year">This Year</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="building-filter"><i class="fas fa-filter"></i> Scope:</label>
+                    <select id="building-filter">
+                        <option value="all" selected>All Campus Buildings</option>
+                        <option value="Admin Block">Admin Block</option>
+                        <option value="Science Block">Science Block</option>
+                        <option value="Library">Library</option>
+                        <option value="Hostel A">Hostel A</option>
+                        <option value="Hostel B">Hostel B</option>
+                        <option value="Cafeteria">Cafeteria</option>
+                        <option value="Sports Complex">Sports Complex</option>
+                    </select>
+                </div>
+                <div class="filter-status">
+                    <span class="live-indicator"><span class="pulse-dot"></span> Telemetry Active</span>
+                    <span id="live-load-readout" class="load-readout">Current Load: 486 kW</span>
+                </div>
+            </section>
+
+            <!-- ==================== KEY METRICS CARDS ==================== -->
+            <section class="section" id="metrics">
+                <h2 class="section-title">Energy Overview</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-bolt"></i></div>
+                        <div class="metric-info">
+                            <h3>Total Consumption</h3>
+                            <p class="metric-value" id="total-consumption">12,450 kWh</p>
+                            <p class="metric-change negative" id="consumption-trend"><i class="fas fa-arrow-down"></i> 8.3% vs previous period</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-solar-panel"></i></div>
+                        <div class="metric-info">
+                            <h3>Solar Generation</h3>
+                            <p class="metric-value" id="solar-generation">3,820 kWh</p>
+                            <p class="metric-change positive" id="solar-trend"><i class="fas fa-arrow-up"></i> 12.1% renewable share</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-indian-rupee-sign"></i></div>
+                        <div class="metric-info">
+                            <h3>Estimated Cost</h3>
+                            <p class="metric-value" id="monthly-cost">₹1,86,750</p>
+                            <p class="metric-change negative" id="cost-trend"><i class="fas fa-arrow-down"></i> 6.5% cost reduction</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-leaf"></i></div>
+                        <div class="metric-info">
+                            <h3>Carbon Saved</h3>
+                            <p class="metric-value" id="carbon-saved">2.40 Tonnes</p>
+                            <p class="metric-change positive" id="carbon-trend"><i class="fas fa-arrow-up"></i> 15.0% CO₂ offset</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== LIVE CAMPUS SYSTEMS & INTERACTIVE CONTROLS ==================== -->
+            <section class="section" id="systems">
+                <div class="section-header-row">
+                    <h2 class="section-title">Live Campus Systems &amp; Load Control</h2>
+                    <span class="role-hint" id="control-permission-hint">Interactive controls enabled</span>
+                </div>
+                <div class="systems-grid" id="systems-grid">
+                    <!-- Rendered dynamically by script.js -->
+                </div>
+            </section>
+
+            <!-- ==================== CHARTS SECTION ==================== -->
+            <section class="section" id="analytics">
+                <h2 class="section-title">Energy Analytics</h2>
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Daily Energy Consumption: Grid vs Solar (kWh)</h3>
+                        <div class="chart-box"><canvas id="dailyChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Energy Source Distribution (%)</h3>
+                        <div class="chart-box"><canvas id="sourceChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Monthly Consumption &amp; Solar Trend (kWh)</h3>
+                        <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Hourly Load Profile – Today (kW)</h3>
+                        <div class="chart-box"><canvas id="hourlyChart"></canvas></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== BUILDINGS SECTION ==================== -->
+            <section class="section" id="buildings">
+                <div class="section-header-row">
+                    <h2 class="section-title">Building-wise Consumption</h2>
+                    <div class="table-controls">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="building-search" placeholder="Search building or type...">
+                        </div>
+                        <select id="status-filter" aria-label="Filter by status">
+                            <option value="all">All Statuses</option>
+                            <option value="Normal">Normal</option>
+                            <option value="High Usage">High Usage</option>
+                            <option value="Eco Mode">Eco Mode</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table" id="buildings-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="name">Building <i class="fas fa-sort"></i></th>
+                                <th>Type</th>
+                                <th class="sortable" data-sort="today">Today (kWh) <i class="fas fa-sort"></i></th>
+                                <th class="sortable" data-sort="month">This Month (kWh) <i class="fas fa-sort"></i></th>
+                                <th class="sortable" data-sort="rating">Efficiency <i class="fas fa-sort"></i></th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="buildings-tbody">
+                            <!-- Rendered dynamically by script.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ==================== INTERACTIVE OPTIMISATION SIMULATOR & TIPS ==================== -->
+            <section class="section" id="optimisation">
+                <h2 class="section-title">Optimisation Simulator &amp; Recommendations</h2>
+
+                <!-- Interactive What-If Savings Simulator -->
+                <div class="simulator-card">
+                    <div class="simulator-controls">
+                        <h3><i class="fas fa-sliders-h"></i> Policy &amp; Load Savings Simulator</h3>
+                        <p class="sim-desc">Adjust campus parameters to estimate monthly kWh, financial, and carbon savings.</p>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <label for="sim-hvac">HVAC Temperature Setpoint</label>
+                                <strong id="sim-hvac-val">23 °C</strong>
+                            </div>
+                            <input type="range" id="sim-hvac" min="20" max="27" step="1" value="23">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <label for="sim-led">LED &amp; Occupancy Sensor Coverage</label>
+                                <strong id="sim-led-val">60%</strong>
+                            </div>
+                            <input type="range" id="sim-led" min="20" max="100" step="5" value="60">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <label for="sim-solar">Additional Rooftop Solar Capacity</label>
+                                <strong id="sim-solar-val">25 kW</strong>
+                            </div>
+                            <input type="range" id="sim-solar" min="0" max="100" step="5" value="25">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <label for="sim-offpeak">Off-Peak Load Shift (10 PM – 6 AM)</label>
+                                <strong id="sim-offpeak-val">15%</strong>
+                            </div>
+                            <input type="range" id="sim-offpeak" min="0" max="40" step="5" value="15">
+                        </div>
+                    </div>
+
+                    <div class="simulator-results">
+                        <h3>Projected Monthly Impact</h3>
+                        <div class="sim-kpi-list">
+                            <div class="sim-kpi">
+                                <span>Projected Energy Saved</span>
+                                <strong id="sim-kwh-saved">2,140 kWh / mo</strong>
+                            </div>
+                            <div class="sim-kpi">
+                                <span>Estimated Cost Savings</span>
+                                <strong id="sim-cost-saved">₹19,260 / mo</strong>
+                            </div>
+                            <div class="sim-kpi">
+                                <span>CO₂ Emissions Reduced</span>
+                                <strong id="sim-co2-saved">1.75 Tonnes / mo</strong>
+                            </div>
+                            <div class="sim-kpi">
+                                <span>Estimated Efficiency Gain</span>
+                                <strong id="sim-eff-gain">+17.2%</strong>
+                            </div>
+                        </div>
+                        <button type="button" id="apply-sim-btn" class="btn btn-primary btn-block">
+                            <i class="fas fa-check"></i> Apply Policy Target to Campus Log
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recommendation Action Cards -->
+                <div class="tips-grid" id="tips-grid">
+                    <!-- Rendered dynamically by script.js -->
+                </div>
+            </section>
+
+            <!-- ==================== ALERTS & AUDIT LOG SECTION ==================== -->
+            <section class="section" id="alerts">
+                <div class="section-header-row">
+                    <h2 class="section-title">Alerts &amp; Audit Log</h2>
+                    <div class="alert-toolbar">
+                        <div class="alert-filter-tabs">
+                            <button type="button" class="filter-pill active" data-alert-filter="all">All</button>
+                            <button type="button" class="filter-pill" data-alert-filter="active">Active</button>
+                            <button type="button" class="filter-pill" data-alert-filter="resolved">Resolved</button>
+                        </div>
+                        <button type="button" id="simulate-alert-btn" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-bell"></i> Simulate Threshold Alert
+                        </button>
+                    </div>
+                </div>
+
+                <div class="alerts-audit-grid">
+                    <div class="alerts-list" id="alerts-list">
+                        <!-- Rendered dynamically by script.js -->
+                    </div>
+
+                    <div class="audit-card">
+                        <h3><i class="fas fa-history"></i> System Activity &amp; Audit Log</h3>
+                        <ul class="audit-log-list" id="audit-log-list">
+                            <!-- Rendered dynamically by script.js -->
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== ABOUT SECTION ==================== -->
+            <section class="section" id="about">
+                <h2 class="section-title">About This System</h2>
+                <div class="about-content">
+                    <div class="about-text">
+                        <p>
+                            The <strong>Smart Campus Energy Optimisation System</strong> monitors,
+                            analyses, and optimises energy consumption across institutional buildings.
+                            By integrating smart meters, IoT sensors, rooftop solar generation, and
+                            interactive load scheduling, facility teams can minimise wastage, balance
+                            peak demand, and track sustainability targets.
+                        </p>
+                        <h4>Core Functional Modules</h4>
+                        <ul>
+                            <li>Role-based authentication portal (Sign In, Sign Up, Demo Access)</li>
+                            <li>Interactive KPI filtering by timeframe and individual campus buildings</li>
+                            <li>Remote subsystem control switches with live load recalculation</li>
+                            <li>Searchable, sortable building energy audit &amp; modal inspection</li>
+                            <li>Interactive What-If optimisation simulator and policy tracker</li>
+                            <li>Real-time threshold alerts, resolution workflow, and CSV export</li>
+                        </ul>
+                        <h4>Technology Stack</h4>
+                        <ul>
+                            <li>Frontend: HTML5, CSS3 (Responsive Grid/Flexbox), Vanilla JavaScript (ES6+)</li>
+                            <li>Data Visualisation: Chart.js 4.4</li>
+                            <li>State &amp; Session Persistence: Browser LocalStorage API</li>
+                            <li>Target Integration: IoT Smart Meters &amp; Cloud Telemetry Gateway</li>
+                        </ul>
+                    </div>
+                    <div class="about-diagram">
+                        <h4>System Architecture</h4>
+                        <div class="architecture">
+                            <div class="arch-layer">
+                                <div class="arch-box">IoT Sensors &amp; Smart Meters</div>
+                            </div>
+                            <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+                            <div class="arch-layer">
+                                <div class="arch-box">Data Gateway &amp; Edge Telemetry</div>
+                            </div>
+                            <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+                            <div class="arch-layer">
+                                <div class="arch-box">Optimisation &amp; Alert Engine</div>
+                            </div>
+                            <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+                            <div class="arch-layer">
+                                <div class="arch-box">Role-Based Web Dashboard</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ==================== FOOTER ==================== -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>&copy; 2026 Smart Campus Energy Optimisation System. All rights reserved.</p>
+                <p>Software Engineering Project &bull; Formal Academic Demonstration</p>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- ==================== BUILDING DETAIL MODAL ==================== -->
+    <div id="building-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-building-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-building-title">Building Details</h3>
+                <button type="button" id="close-modal-btn" class="modal-close" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-building-body">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="modal-eco-btn" class="btn btn-primary btn-sm">
+                    <i class="fas fa-leaf"></i> Apply Eco Mode Profile
+                </button>
+                <button type="button" id="modal-dismiss-btn" class="btn btn-outline-dark btn-sm">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
